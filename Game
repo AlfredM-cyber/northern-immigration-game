@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Northern Immigration Adventure</title>
+<style>
+  body { font-family: Arial; background: #e6f2ff; text-align: center; }
+  h1 { margin-top: 20px; }
+  #city-map { width: 700px; height: 400px; margin: 20px auto; background: url('city-level1.png') no-repeat center/cover; border: 2px solid #333; position: relative; transition: background 1s ease-in-out; }
+  .effect-zone { width: 200px; height: 120px; border: 2px dashed #333; position: absolute; top: 20px; padding: 10px; background: rgba(255,255,255,0.8); transition: background 0.5s; }
+  #population { left: 20px; }
+  #workforce { left: 250px; }
+  #culture { left: 480px; }
+
+  .scenario { width: 180px; padding: 10px; margin: 10px auto; background: #fff; border: 2px solid #555; cursor: grab; transition: transform 0.3s; }
+  .hidden { display: none; }
+  #score, #level { margin-top: 15px; font-size: 1.2em; }
+</style>
+</head>
+<body>
+
+<h1>Northern Immigration Adventure</h1>
+<p>Drag each scenario to the correct effect category!</p>
+
+<div id="level">Level: 1</div>
+<div id="score">Score: 0</div>
+
+<div id="city-map">
+  <div class="effect-zone" id="population">Population Growth</div>
+  <div class="effect-zone" id="workforce">Industrial Workforce</div>
+  <div class="effect-zone" id="culture">Cultural Diversity & Tensions</div>
+</div>
+
+<div id="scenarios"></div>
+
+<script>
+// Game data
+const levels = [
+  {
+    background: 'city-level1.png',
+    scenarios: [
+      {text: 'NYC population booms with Irish immigrants', effect: 'population'},
+      {text: 'Factories hire German and Irish workers', effect: 'workforce'},
+      {text: 'Nativist movements oppose immigrants', effect: 'culture'},
+    ]
+  },
+  {
+    background: 'city-level2.png',
+    scenarios: [
+      {text: 'Philadelphia grows with European immigrants', effect: 'population'},
+      {text: 'Textile factories hire young women immigrants', effect: 'workforce'},
+      {text: 'Cultural festivals introduced by immigrants', effect: 'culture'},
+    ]
+  },
+  {
+    background: 'city-level3.png',
+    scenarios: [
+      {text: 'Boston population increases rapidly', effect: 'population'},
+      {text: 'Immigrants work in steel and shipbuilding', effect: 'workforce'},
+      {text: 'Clashes over language and religion emerge', effect: 'culture'},
+    ]
+  }
+];
+
+let currentLevel = 0;
+let score = 0;
+
+// Initialize game
+function loadLevel(levelIndex) {
+  const level = levels[levelIndex];
+  document.getElementById('city-map').style.background = `url(${level.background}) no-repeat center/cover`;
+  document.getElementById('level').innerText = `Level: ${levelIndex + 1}`;
+  const scenarioContainer = document.getElementById('scenarios');
+  scenarioContainer.innerHTML = '';
+
+  level.scenarios.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'scenario';
+    div.textContent = s.text;
+    div.setAttribute('draggable', true);
+    div.dataset.effect = s.effect;
+    scenarioContainer.appendChild(div);
+  });
+
+  addDragDropListeners();
+}
+
+// Drag-and-drop logic
+function addDragDropListeners() {
+  const scenarios = document.querySelectorAll('.scenario');
+  const zones = document.querySelectorAll('.effect-zone');
+
+  scenarios.forEach(s => {
+    s.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text/plain', s.dataset.effect);
+      e.dataTransfer.setData('id', s.textContent);
+    });
+  });
+
+  zones.forEach(zone => {
+    zone.addEventListener('dragover', e => e.preventDefault());
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      const correctEffect = e.dataTransfer.getData('text/plain');
+      const scenarioText = e.dataTransfer.getData('id');
+      const scenarioElement = Array.from(scenarios).find(sc => sc.textContent === scenarioText);
+
+      if(zone.id === correctEffect) {
+        // Correct answer
+        zone.style.background = '#b3ffb3';
+        scenarioElement.classList.add('hidden');
+        score += 1;
+        document.getElementById('score').innerText = `Score: ${score}`;
+
+        // Animate city growth
+        document.getElementById('city-map').style.transform = 'scale(1.02)';
+        setTimeout(() => { document.getElementById('city-map').style.transform = 'scale(1)'; }, 300);
+
+        // Check if level is complete
+        if(Array.from(scenarios).every(sc => sc.classList.contains('hidden'))) {
+          if(currentLevel < levels.length - 1) {
+            currentLevel += 1;
+            setTimeout(() => { loadLevel(currentLevel); }, 800);
+          } else {
+            setTimeout(() => { alert(`Congratulations! Game Complete!\nFinal Score: ${score}`); }, 500);
+          }
+        }
+      } else {
+        // Incorrect answer
+        zone.style.background = '#ff9999';
+        setTimeout(() => { zone.style.background = 'rgba(255,255,255,0.8)'; }, 500);
+      }
+    });
+  });
+}
+
+// Start first level
+loadLevel(currentLevel);
+</script>
+
+</body>
+</html>
